@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Brand */
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dbe5ff;
+  --color-brand-200: #bfd0ff;
+  --color-brand-300: #93b0ff;
+  --color-brand-400: #6088ff;
+  --color-brand-500: #3a66ff;
+  --color-brand-600: #1f5bff;
+  --color-brand-700: #1745d6;
+  --color-brand-800: #1739a8;
+  --color-brand-900: #182f7e;
+
+  /* Ink (text + dark surfaces) */
+  --color-ink-950: #070b18;
+  --color-ink-900: #0b1222;
+  --color-ink-800: #121b31;
+  --color-ink-700: #1c2742;
+  --color-ink-600: #334061;
+  --color-ink-500: #5b6782;
+  --color-ink-400: #8691a8;
+  --color-ink-300: #b6bfd1;
+
+  --color-surface: #f6f8fc;
+  --color-line: #e6eaf2;
+
+  /* AI accent */
+  --color-signal: #22d3ee;
+  --color-signal-soft: #a5f3fc;
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.8); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white font-sans text-ink-900 antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-ink-900;
+  }
+  ::selection {
+    @apply bg-brand-600 text-white;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+
+/* Faint engineering grid used behind hero areas */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(31 91 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(31 91 255 / 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@utility bg-grid-dark {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Rich text from the CMS "Text content" section (e.g. Terms & Conditions) */
+@layer components {
+  .rich-text {
+    @apply text-base leading-relaxed text-ink-600;
+  }
+  .rich-text > * + * {
+    @apply mt-4;
+  }
+  .rich-text h2 {
+    @apply mt-12 text-2xl font-extrabold;
+  }
+  .rich-text h3 {
+    @apply mt-8 text-xl font-bold;
+  }
+  .rich-text h4 {
+    @apply mt-6 text-lg font-bold;
+  }
+  .rich-text > :first-child {
+    @apply mt-0;
+  }
+  .rich-text a {
+    @apply font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700;
+  }
+  .rich-text strong {
+    @apply font-semibold text-ink-900;
+  }
+  .rich-text ul {
+    @apply list-disc space-y-2 pl-6;
+  }
+  .rich-text ol {
+    @apply list-decimal space-y-2 pl-6;
+  }
+  .rich-text li::marker {
+    @apply text-brand-600;
+  }
+  .rich-text blockquote {
+    @apply border-l-4 border-brand-200 pl-5 italic text-ink-500;
+  }
+  .rich-text hr {
+    @apply my-10 border-line;
+  }
+  .rich-text code {
+    @apply rounded bg-surface px-1.5 py-0.5 font-mono text-sm;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
