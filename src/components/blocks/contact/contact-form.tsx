@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Icon } from "@/components/icons";
+import { Icon } from "../../icons";
 import { submitContact, type ContactState } from "./actions";
 
 const initial: ContactState = { ok: false, message: "" };

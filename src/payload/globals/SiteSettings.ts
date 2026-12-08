@@ -48,12 +48,6 @@ export const SiteSettings: GlobalConfig = {
           label: "Shared sections",
           fields: [
             {
-              name: "techMarquee",
-              type: "text",
-              hasMany: true,
-              admin: { description: "Technology names in the scrolling strip on the Home page." },
-            },
-            {
               name: "ctaBanner",
               label: "Default call-to-action banner",
               type: "group",

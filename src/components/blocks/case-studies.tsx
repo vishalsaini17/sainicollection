@@ -1,70 +1,22 @@
-import type { Metadata } from "next";
 import Image from "next/image";
-import { Icon } from "@/components/icons";
-import { Chip, CtaBanner, IconBadge, PageHero, SectionHeading } from "@/components/ui";
-import { getCollection, getGlobal, pageMetadata } from "@/lib/cms";
+import { getCollection } from "@/lib/cms";
 import type { Media, Project, Testimonial } from "@/payload-types";
+import { Section } from "./section";
+import type { BlockOf } from "./types";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("work-page", "Work");
-}
-
-export default async function WorkPage() {
-  const [page, projects] = await Promise.all([getGlobal("work-page"), getCollection("projects")]);
-  const caseStudies = projects.filter((p) => p.type === "case-study");
-  const blueprints = projects.filter((p) => p.type === "blueprint");
+/** Projects of type "Case study" from Content → Projects, as large feature cards. */
+export async function CaseStudiesBlock({ block }: { block: BlockOf<"caseStudies"> }) {
+  const projects = await getCollection("projects", { type: { equals: "case-study" } });
+  if (!projects.length) return null;
 
   return (
-    <>
-      <PageHero heading={page.hero} />
-
-      {caseStudies.length > 0 && (
-        <section className="container-page space-y-10 py-24">
-          {caseStudies.map((p) => <CaseStudy key={p.id} project={p} />)}
-        </section>
-      )}
-
-      {blueprints.length > 0 && (
-        <section className="bg-surface py-24">
-          <div className="container-page">
-            <SectionHeading heading={page.blueprintsSection} />
-            <div className="mt-14 grid gap-6 lg:grid-cols-3">
-              {blueprints.map((b) => (
-                <article key={b.id} className="flex flex-col rounded-3xl border border-line bg-white p-8">
-                  <IconBadge name={b.icon} />
-                  <h3 className="mt-6 text-xl font-bold">{b.title}</h3>
-                  {b.problem && (
-                    <>
-                      <p className="mt-4 font-mono text-[10px] font-bold uppercase tracking-widest text-ink-400">Problem</p>
-                      <p className="mt-1 text-sm leading-relaxed text-ink-600">{b.problem}</p>
-                    </>
-                  )}
-                  {b.solution && (
-                    <>
-                      <p className="mt-4 font-mono text-[10px] font-bold uppercase tracking-widest text-brand-600">AI solution</p>
-                      <p className="mt-1 flex-1 text-sm leading-relaxed text-ink-600">{b.solution}</p>
-                    </>
-                  )}
-                  {b.tags && b.tags.length > 0 && (
-                    <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
-                      {b.tags.map((t) => <Chip key={t}>{t}</Chip>)}
-                    </div>
-                  )}
-                </article>
-              ))}
-            </div>
-            {page.blueprintsFootnote && (
-              <p className="mt-10 flex items-center justify-center gap-2 text-sm text-ink-500">
-                <Icon name="sparkles" className="size-4 text-brand-600" />
-                {page.blueprintsFootnote}
-              </p>
-            )}
-          </div>
-        </section>
-      )}
-
-      <CtaBanner override={page.cta} />
-    </>
+    <Section background={block.background} heading={block.heading}>
+      <div className="space-y-10">
+        {projects.map((p) => (
+          <CaseStudy key={p.id} project={p} />
+        ))}
+      </div>
+    </Section>
   );
 }
 
@@ -82,9 +34,7 @@ function CaseStudy({ project: p }: { project: Project }) {
         )}
         <h2 className="mt-5 text-3xl font-extrabold">{p.title}</h2>
         {(p.client || p.industry) && (
-          <p className="mt-1 font-medium text-brand-600">
-            {[p.client, p.industry].filter(Boolean).join(" · ")}
-          </p>
+          <p className="mt-1 font-medium text-brand-600">{[p.client, p.industry].filter(Boolean).join(" · ")}</p>
         )}
         {p.summary && <p className="mt-5 leading-relaxed text-ink-500">{p.summary}</p>}
         {p.details && p.details.length > 0 && (
@@ -152,7 +102,11 @@ function DashboardIllustration() {
         ))}
       </div>
       <div className="mt-5 space-y-2">
-        {[["Brake pads · Ceramic", "Low", "text-amber-600 bg-amber-50"], ["Seat covers · Leather", "OK", "text-emerald-700 bg-emerald-50"], ["LED headlamp H4", "OK", "text-emerald-700 bg-emerald-50"]].map(([n, s, c]) => (
+        {[
+          ["Brake pads · Ceramic", "Low", "text-amber-600 bg-amber-50"],
+          ["Seat covers · Leather", "OK", "text-emerald-700 bg-emerald-50"],
+          ["LED headlamp H4", "OK", "text-emerald-700 bg-emerald-50"],
+        ].map(([n, s, c]) => (
           <div key={n} className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-xs">
             <span className="text-ink-700">{n}</span>
             <span className={`rounded px-2 py-0.5 font-semibold ${c}`}>{s}</span>

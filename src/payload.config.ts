@@ -13,7 +13,6 @@ import { Projects } from "./payload/collections/Projects";
 import { Services } from "./payload/collections/Services";
 import { Testimonials } from "./payload/collections/Testimonials";
 import { Users } from "./payload/collections/Users";
-import { pageGlobals } from "./payload/globals/pages";
 import { SiteSettings } from "./payload/globals/SiteSettings";
 
 const filename = fileURLToPath(import.meta.url);
@@ -29,7 +28,7 @@ export default buildConfig({
     meta: { titleSuffix: " | Saini Collection CMS" },
   },
   collections: [Pages, AiCapabilities, Services, Projects, Testimonials, Media, ContactSubmissions, Users],
-  globals: [...pageGlobals, SiteSettings],
+  globals: [SiteSettings],
   // Rich text editor for the "Text content" section of Pages.
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET,

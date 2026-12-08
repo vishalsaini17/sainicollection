@@ -1,17 +1,7 @@
-import type { GlobalSlug } from "payload";
+/** The page whose slug is "home" is served at "/". */
+export const HOME_SLUG = "home";
 
-/**
- * The built-in pages: their routes are part of the code, their content and
- * menu settings (navbar/footer, label, order) are edited in Payload.
- * Extra pages created in the Pages collection are added to the menus too.
- */
-export const builtInPages = [
-  { slug: "home-page", href: "/", title: "Home" },
-  { slug: "ai-solutions-page", href: "/ai-solutions", title: "AI Solutions" },
-  { slug: "services-page", href: "/services", title: "Services" },
-  { slug: "work-page", href: "/work", title: "Work" },
-  { slug: "about-page", href: "/about", title: "About" },
-  { slug: "contact-page", href: "/contact", title: "Contact" },
-] as const satisfies readonly { slug: GlobalSlug; href: string; title: string }[];
+/** URL of a page in the Pages collection. */
+export const pageHref = (slug: string) => (slug === HOME_SLUG ? "/" : `/${slug}`);
 
 export type NavLink = { href: string; label: string; badge?: string | null };

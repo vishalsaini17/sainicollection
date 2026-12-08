@@ -7,6 +7,7 @@
 import { getPayload } from "payload";
 import config from "../payload.config";
 import * as data from "./data";
+import pages from "./pages.json" with { type: "json" };
 
 const reset = process.argv.includes("--reset");
 const payload = await getPayload({ config });
@@ -54,15 +55,9 @@ await seedCollection(
 );
 
 await seedGlobal("site-settings", data.siteSettings);
-await seedGlobal("home-page", data.homePage);
-await seedGlobal("ai-solutions-page", data.aiSolutionsPage);
-await seedGlobal("services-page", data.servicesPage);
-await seedGlobal("work-page", data.workPage);
-await seedGlobal("about-page", data.aboutPage);
-await seedGlobal("contact-page", data.contactPage);
 
 // Pages collection: create the starter pages that don't exist yet
-for (const page of data.pages) {
+for (const page of pages) {
   const { totalDocs } = await payload.count({ collection: "pages", where: { slug: { equals: page.slug } } });
   if (totalDocs > 0 && !reset) {
     payload.logger.info(`↷ pages/${page.slug}: exists, skipped`);

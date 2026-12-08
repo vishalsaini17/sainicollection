@@ -122,7 +122,7 @@ export function SectionHeading({
   align?: "center" | "left";
   dark?: boolean;
 }) {
-  if (!heading) return null;
+  if (!heading?.title) return null;
   const centered = align === "center";
   return (
     <div className={`${centered ? "mx-auto text-center" : ""} max-w-2xl`}>
@@ -241,6 +241,62 @@ export async function CtaBanner({
         </div>
       </div>
     </section>
+  );
+}
+
+/** Big number with a small label underneath (hero stats, story stats). */
+export function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="flex flex-col-reverse">
+      <dt className="mt-1 font-mono text-[10px] font-medium uppercase tracking-widest text-ink-500">{label}</dt>
+      <dd className="font-display text-3xl font-extrabold text-brand-600">{value}</dd>
+    </div>
+  );
+}
+
+/** Ticked list (outcomes, deliverables, plan features). */
+export function CheckList({
+  items,
+  className = "",
+  iconClassName = "text-brand-600",
+}: {
+  items?: string[] | null;
+  className?: string;
+  iconClassName?: string;
+}) {
+  if (!items?.length) return null;
+  return (
+    <ul className={`space-y-2.5 ${className}`}>
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-2.5 text-sm">
+          <Icon name="check" className={`mt-0.5 size-4 shrink-0 ${iconClassName}`} />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** List with small coloured dots (use cases, tech names, diagram columns). */
+export function DotList({
+  items,
+  dark = false,
+  className = "",
+}: {
+  items?: string[] | null;
+  dark?: boolean;
+  className?: string;
+}) {
+  if (!items?.length) return null;
+  return (
+    <ul className={`space-y-3 ${className}`}>
+      {items.map((item) => (
+        <li key={item} className={`flex items-center gap-2.5 text-sm ${dark ? "text-ink-300" : "text-ink-600"}`}>
+          <span className={`size-1.5 shrink-0 rounded-full ${dark ? "bg-signal" : "bg-brand-500"}`} />
+          {item}
+        </li>
+      ))}
+    </ul>
   );
 }
 

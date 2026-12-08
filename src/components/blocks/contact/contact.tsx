@@ -1,15 +1,13 @@
-import type { Metadata } from "next";
-import { Icon, type IconName } from "@/components/icons";
-import { Eyebrow, Highlight, telHref } from "@/components/ui";
-import { getGlobal, pageMetadata } from "@/lib/cms";
+import { getGlobal } from "@/lib/cms";
+import { Icon, type IconName } from "../../icons";
+import { Eyebrow, Highlight, telHref } from "../../ui";
+import type { BlockOf } from "../types";
 import { ContactForm } from "./contact-form";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata("contact-page", "Contact");
-}
-
-export default async function ContactPage() {
-  const [page, site] = await Promise.all([getGlobal("contact-page"), getGlobal("site-settings")]);
+/** Blue panel with contact details (from Site Settings) beside the enquiry form. */
+export async function ContactBlock({ block }: { block: BlockOf<"contact"> }) {
+  const site = await getGlobal("site-settings");
+  const { heading, panel, form } = block;
 
   const channels: { icon: IconName; label: string; value?: string | null; href?: string }[] = [
     { icon: "mail", label: "Email us", value: site.email, href: `mailto:${site.email}` },
@@ -21,18 +19,20 @@ export default async function ContactPage() {
     <section className="relative overflow-hidden">
       <div className="absolute inset-x-0 top-0 h-96 bg-grid [mask-image:linear-gradient(to_bottom,black,transparent)]" />
       <div className="container-page relative py-16 sm:py-24">
-        <div className="text-center">
-          {page.hero.eyebrow && <Eyebrow>{page.hero.eyebrow}</Eyebrow>}
-          <h1 className="mx-auto mt-5 max-w-2xl text-4xl font-extrabold sm:text-5xl">
-            <Highlight text={page.hero.title} />
-          </h1>
-        </div>
+        {heading?.title && (
+          <div className="mb-14 text-center">
+            {heading.eyebrow && <Eyebrow>{heading.eyebrow}</Eyebrow>}
+            <h1 className="mx-auto mt-5 max-w-2xl text-4xl font-extrabold sm:text-5xl">
+              <Highlight text={heading.title} />
+            </h1>
+          </div>
+        )}
 
-        <div className="mt-14 grid overflow-hidden rounded-3xl border border-line bg-white shadow-2xl shadow-brand-900/10 lg:grid-cols-[1fr_1.4fr]">
+        <div className="grid overflow-hidden rounded-3xl border border-line bg-white shadow-2xl shadow-brand-900/10 lg:grid-cols-[1fr_1.4fr]">
           <div className="relative overflow-hidden bg-brand-600 p-8 text-white sm:p-12">
             <div className="absolute -bottom-24 -right-24 size-72 rounded-full bg-signal/25 blur-3xl" />
-            <h2 className="relative text-3xl font-extrabold text-white">{page.panel.title}</h2>
-            {page.panel.lead && <p className="relative mt-3 text-brand-100">{page.panel.lead}</p>}
+            <h2 className="relative text-3xl font-extrabold text-white">{panel.title}</h2>
+            {panel.lead && <p className="relative mt-3 text-brand-100">{panel.lead}</p>}
 
             <ul className="relative mt-10 space-y-6">
               {channels
@@ -47,7 +47,9 @@ export default async function ContactPage() {
                         {c.label}
                       </span>
                       {c.href ? (
-                        <a href={c.href} className="font-semibold hover:underline">{c.value}</a>
+                        <a href={c.href} className="font-semibold hover:underline">
+                          {c.value}
+                        </a>
                       ) : (
                         <span className="font-semibold">{c.value}</span>
                       )}
@@ -65,12 +67,12 @@ export default async function ContactPage() {
           </div>
 
           <div className="p-8 sm:p-12">
-            <h2 className="text-2xl font-bold">{page.form.title}</h2>
-            {page.form.lead && <p className="mb-8 mt-1 text-sm text-ink-500">{page.form.lead}</p>}
+            <h2 className="text-2xl font-bold">{form.title}</h2>
+            {form.lead && <p className="mb-8 mt-1 text-sm text-ink-500">{form.lead}</p>}
             <ContactForm
-              serviceOptions={page.form.serviceOptions ?? []}
-              submitLabel={page.form.submitLabel || "Submit Proposal"}
-              successTitle={page.form.successTitle || "Message received"}
+              serviceOptions={form.serviceOptions ?? []}
+              submitLabel={form.submitLabel || "Submit Proposal"}
+              successTitle={form.successTitle || "Message received"}
             />
           </div>
         </div>

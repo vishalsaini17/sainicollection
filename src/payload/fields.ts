@@ -16,7 +16,7 @@ export const iconField = (name = "icon"): SelectField => ({
 export const headingField = (
   name: string,
   label?: string,
-  opts: { lead?: boolean; eyebrow?: boolean } = {},
+  opts: { lead?: boolean; eyebrow?: boolean; optional?: boolean } = {},
 ): GroupField => ({
   name,
   label,
@@ -28,7 +28,7 @@ export const headingField = (
     {
       name: "title",
       type: "text",
-      required: true,
+      required: !opts.optional,
       admin: { description: HIGHLIGHT_HINT },
     },
     ...(opts.lead === false
@@ -37,7 +37,7 @@ export const headingField = (
   ],
 });
 
-export const linkField = (name: string, label?: string): GroupField => ({
+export const linkField = (name: string, label?: string, opts: { optional?: boolean } = {}): GroupField => ({
   name,
   label,
   type: "group",
@@ -45,11 +45,11 @@ export const linkField = (name: string, label?: string): GroupField => ({
     {
       type: "row",
       fields: [
-        { name: "label", type: "text", required: true },
+        { name: "label", type: "text", required: !opts.optional },
         {
           name: "href",
           type: "text",
-          required: true,
+          required: !opts.optional,
           admin: { description: "e.g. /contact or #capabilities" },
         },
       ],

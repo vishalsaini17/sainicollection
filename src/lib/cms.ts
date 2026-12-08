@@ -2,7 +2,7 @@ import config from "@payload-config";
 import { cacheLife, cacheTag } from "next/cache";
 import { getPayload, type CollectionSlug, type GlobalSlug } from "payload";
 import type { Config } from "@/payload-types";
-import { builtInPages, type NavLink } from "./site";
+import { type NavLink, pageHref } from "./site";
 
 /**
  * All website reads from Payload go through here.
@@ -45,21 +45,11 @@ export async function getCollection<S extends Exclude<CollectionSlug, "users" | 
   return result.docs as Docs<S>;
 }
 
-/** Build page metadata from a page global's SEO group, falling back to site defaults. */
-export async function pageMetadata(slug: GlobalSlug, fallbackTitle?: string) {
-  const [page, site] = await Promise.all([getGlobal(slug), getGlobal("site-settings")]);
-  const seo = (page as { seo?: { title?: string | null; description?: string | null } }).seo;
-  return {
-    title: seo?.title || fallbackTitle,
-    description: seo?.description || site.description || undefined,
-  };
-}
-
 /** One page from the Pages collection by its URL slug, or null. */
 export async function getPage(slug: string) {
   "use cache";
   cacheLife("max");
-  cacheTag("pages", "media");
+  cacheTag("pages", "media", "testimonials");
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: "pages",
@@ -70,8 +60,8 @@ export async function getPage(slug: string) {
   return docs[0] ?? null;
 }
 
-/** Slugs of all pages in the Pages collection (for prerendering). */
-export async function getPageSlugs() {
+/** Navbar and footer links, from each page's "Menu" settings in the admin. */
+export async function getNavigation(): Promise<{ navbar: NavLink[]; footer: NavLink[] }> {
   "use cache";
   cacheLife("max");
   cacheTag("pages");
@@ -80,57 +70,18 @@ export async function getPageSlugs() {
     collection: "pages",
     depth: 0,
     pagination: false,
-    select: { slug: true },
+    sort: "navigation.order",
+    select: { title: true, slug: true, navigation: true },
   });
-  return docs.map((d) => d.slug);
-}
 
-type MenuSettings = {
-  showInNavbar?: boolean | null;
-  showInFooter?: boolean | null;
-  label?: string | null;
-  order?: number | null;
-  badge?: string | null;
-};
-
-/**
- * Navbar and footer links, built from each page's "Menu" settings in the
- * admin: the built-in pages plus every page in the Pages collection.
- */
-export async function getNavigation(): Promise<{ navbar: NavLink[]; footer: NavLink[] }> {
-  "use cache";
-  cacheLife("max");
-  cacheTag("pages", ...builtInPages.map((p) => p.slug));
-  const payload = await getPayload({ config });
-
-  const [globals, { docs: pages }] = await Promise.all([
-    Promise.all(
-      builtInPages.map(async (p) => {
-        const doc = await payload.findGlobal({ slug: p.slug, depth: 0 });
-        return { href: p.href, title: p.title, menu: doc.navigation as MenuSettings | undefined };
-      }),
-    ),
-    payload.find({
-      collection: "pages",
-      depth: 0,
-      pagination: false,
-      select: { title: true, slug: true, navigation: true },
-    }),
-  ]);
-
-  const entries = [
-    ...globals,
-    ...pages.map((p) => ({ href: `/${p.slug}`, title: p.title, menu: p.navigation as MenuSettings | undefined })),
-  ].sort((a, b) => (a.menu?.order ?? 10) - (b.menu?.order ?? 10));
-
-  const toLink = ({ href, title, menu }: (typeof entries)[number]): NavLink => ({
-    href,
-    label: menu?.label || title,
-    badge: menu?.badge || null,
+  const toLink = (p: (typeof docs)[number]): NavLink => ({
+    href: pageHref(p.slug),
+    label: p.navigation?.label || p.title,
+    badge: p.navigation?.badge || null,
   });
 
   return {
-    navbar: entries.filter((e) => e.menu?.showInNavbar).map(toLink),
-    footer: entries.filter((e) => e.menu?.showInFooter).map(toLink),
+    navbar: docs.filter((p) => p.navigation?.showInNavbar).map(toLink),
+    footer: docs.filter((p) => p.navigation?.showInFooter).map(toLink),
   };
 }

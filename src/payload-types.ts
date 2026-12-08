@@ -100,21 +100,9 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
-    'home-page': HomePage;
-    'ai-solutions-page': AiSolutionsPage;
-    'services-page': ServicesPage;
-    'work-page': WorkPage;
-    'about-page': AboutPage;
-    'contact-page': ContactPage;
     'site-settings': SiteSetting;
   };
   globalsSelect: {
-    'home-page': HomePageSelect<false> | HomePageSelect<true>;
-    'ai-solutions-page': AiSolutionsPageSelect<false> | AiSolutionsPageSelect<true>;
-    'services-page': ServicesPageSelect<false> | ServicesPageSelect<true>;
-    'work-page': WorkPageSelect<false> | WorkPageSelect<true>;
-    'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
-    'contact-page': ContactPageSelect<false> | ContactPageSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: null;
@@ -146,7 +134,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Extra pages built from sections, e.g. Terms & Conditions. Each one is live at /its-slug; use the Menu settings to show it in the navbar or footer.
+ * Every page on the website. A page is live at /its-slug (the page with slug "home" is the home page). Use the Menu settings to show it in the navbar or footer.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -155,7 +143,7 @@ export interface Page {
   id: number;
   title: string;
   /**
-   * The page's address: /terms-and-conditions. Filled from the title if left empty.
+   * The page address, e.g. /terms-and-conditions. Use "home" for the home page. Filled from the title if left empty.
    */
   slug: string;
   /**
@@ -193,42 +181,190 @@ export interface Page {
              */
             title: string;
             lead?: string | null;
+            buttons?:
+              | {
+                  label: string;
+                  /**
+                   * e.g. /contact or #capabilities
+                   */
+                  href: string;
+                  style: 'primary' | 'secondary';
+                  id?: string | null;
+                }[]
+              | null;
+            stats?:
+              | {
+                  value: string;
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            visual: 'none' | 'aiConsole';
+            consoleBadge?: {
+              title?: string | null;
+              subtitle?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'hero';
           }
         | {
             /**
-             * Headings, paragraphs, lists and links, e.g. for Terms & Conditions.
+             * e.g. technology names. They scroll in a loop.
              */
-            body: {
-              root: {
-                type: string;
-                children: {
-                  type: any;
-                  version: number;
-                  [k: string]: unknown;
-                }[];
-                direction: ('ltr' | 'rtl') | null;
-                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                indent: number;
-                version: number;
-              };
-              [k: string]: unknown;
-            };
+            items: string[];
             id?: string | null;
             blockName?: string | null;
-            blockType: 'content';
+            blockType: 'logoStrip';
           }
         | {
-            heading: {
+            heading?: {
               eyebrow?: string | null;
               /**
                * Wrap words in *asterisks* to highlight them in brand blue.
                */
-              title: string;
+              title?: string | null;
               lead?: string | null;
             };
+            display: 'compact' | 'detailed';
+            /**
+             * Section background colour.
+             */
+            background: 'white' | 'muted' | 'dark';
+            link?: {
+              label?: string | null;
+              /**
+               * e.g. /contact or #capabilities
+               */
+              href?: string | null;
+            };
+            /**
+             * Optional id so buttons can jump here, e.g. "capabilities" for #capabilities.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'aiCapabilities';
+          }
+        | {
+            heading?: {
+              eyebrow?: string | null;
+              /**
+               * Wrap words in *asterisks* to highlight them in brand blue.
+               */
+              title?: string | null;
+              lead?: string | null;
+            };
+            display: 'compact' | 'detailed';
+            /**
+             * Section background colour.
+             */
+            background: 'white' | 'muted' | 'dark';
+            link?: {
+              label?: string | null;
+              /**
+               * e.g. /contact or #capabilities
+               */
+              href?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'services';
+          }
+        | {
+            heading?: {
+              eyebrow?: string | null;
+              /**
+               * Wrap words in *asterisks* to highlight them in brand blue.
+               */
+              title?: string | null;
+              lead?: string | null;
+            };
+            /**
+             * Section background colour.
+             */
+            background: 'white' | 'muted' | 'dark';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'caseStudies';
+          }
+        | {
+            heading?: {
+              eyebrow?: string | null;
+              /**
+               * Wrap words in *asterisks* to highlight them in brand blue.
+               */
+              title?: string | null;
+              lead?: string | null;
+            };
+            /**
+             * Section background colour.
+             */
+            background: 'white' | 'muted' | 'dark';
+            footnote?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'blueprints';
+          }
+        | {
+            heading?: {
+              /**
+               * Wrap words in *asterisks* to highlight them in brand blue.
+               */
+              title?: string | null;
+              lead?: string | null;
+            };
+            /**
+             * Section background colour.
+             */
+            background: 'white' | 'muted' | 'dark';
+            /**
+             * Leave empty to show the first featured testimonial.
+             */
+            testimonial?: (number | null) | Testimonial;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonials';
+          }
+        | {
+            heading?: {
+              eyebrow?: string | null;
+              /**
+               * Wrap words in *asterisks* to highlight them in brand blue.
+               */
+              title?: string | null;
+              lead?: string | null;
+            };
+            /**
+             * Section background colour.
+             */
+            background: 'white' | 'muted' | 'dark';
+            items?:
+              | {
+                  title: string;
+                  body?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'steps';
+          }
+        | {
+            heading?: {
+              eyebrow?: string | null;
+              /**
+               * Wrap words in *asterisks* to highlight them in brand blue.
+               */
+              title?: string | null;
+              lead?: string | null;
+            };
+            /**
+             * Section background colour.
+             */
+            background: 'white' | 'muted' | 'dark';
+            columns: '2' | '3' | '4';
+            layout: 'stacked' | 'split';
             items?:
               | {
                   /**
@@ -278,9 +414,290 @@ export interface Page {
               | null;
             id?: string | null;
             blockName?: string | null;
-            blockType: 'features';
+            blockType: 'cardGrid';
           }
         | {
+            heading?: {
+              eyebrow?: string | null;
+              /**
+               * Wrap words in *asterisks* to highlight them in brand blue.
+               */
+              title?: string | null;
+              lead?: string | null;
+            };
+            /**
+             * Section background colour.
+             */
+            background: 'white' | 'muted' | 'dark';
+            columns: '2' | '3' | '4';
+            items?:
+              | {
+                  /**
+                   * Icon shown next to this item.
+                   */
+                  icon:
+                    | 'arrowRight'
+                    | 'arrowUpRight'
+                    | 'sparkles'
+                    | 'brain'
+                    | 'bot'
+                    | 'workflow'
+                    | 'fileSearch'
+                    | 'chart'
+                    | 'eye'
+                    | 'database'
+                    | 'code'
+                    | 'layout'
+                    | 'server'
+                    | 'cart'
+                    | 'globe'
+                    | 'palette'
+                    | 'shield'
+                    | 'zap'
+                    | 'check'
+                    | 'mail'
+                    | 'phone'
+                    | 'mapPin'
+                    | 'clock'
+                    | 'menu'
+                    | 'close'
+                    | 'layers'
+                    | 'message'
+                    | 'cpu'
+                    | 'target'
+                    | 'users'
+                    | 'quote'
+                    | 'star'
+                    | 'rocket'
+                    | 'lock'
+                    | 'refresh'
+                    | 'plus';
+                  title: string;
+                  points?: string[] | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'listCards';
+          }
+        | {
+            story: {
+              title: string;
+              /**
+               * Blank lines start a new paragraph.
+               */
+              body?: string | null;
+              stats?:
+                | {
+                    value: string;
+                    label: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              link?: {
+                label?: string | null;
+                /**
+                 * e.g. /contact or #capabilities
+                 */
+                href?: string | null;
+              };
+            };
+            mission: {
+              title: string;
+              quote?: string | null;
+              cards?:
+                | {
+                    title: string;
+                    body?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'storyMission';
+          }
+        | {
+            heading?: {
+              eyebrow?: string | null;
+              /**
+               * Wrap words in *asterisks* to highlight them in brand blue.
+               */
+              title?: string | null;
+            };
+            /**
+             * Section background colour.
+             */
+            background: 'white' | 'muted' | 'dark';
+            items?:
+              | {
+                  /**
+                   * e.g. a year
+                   */
+                  label: string;
+                  title: string;
+                  body?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'timeline';
+          }
+        | {
+            heading?: {
+              eyebrow?: string | null;
+              /**
+               * Wrap words in *asterisks* to highlight them in brand blue.
+               */
+              title?: string | null;
+              lead?: string | null;
+            };
+            inputsTitle: string;
+            coreTitle: string;
+            outputsTitle: string;
+            inputs?: string[] | null;
+            coreLayers?:
+              | {
+                  title: string;
+                  detail?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            outputs?: string[] | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'architecture';
+          }
+        | {
+            heading?: {
+              eyebrow?: string | null;
+              /**
+               * Wrap words in *asterisks* to highlight them in brand blue.
+               */
+              title?: string | null;
+              lead?: string | null;
+            };
+            /**
+             * Section background colour.
+             */
+            background: 'white' | 'muted' | 'dark';
+            plans?:
+              | {
+                  name: string;
+                  duration?: string | null;
+                  body?: string | null;
+                  points?: string[] | null;
+                  featured?: boolean | null;
+                  button?: {
+                    label?: string | null;
+                    /**
+                     * e.g. /contact or #capabilities
+                     */
+                    href?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pricing';
+          }
+        | {
+            heading?: {
+              eyebrow?: string | null;
+              /**
+               * Wrap words in *asterisks* to highlight them in brand blue.
+               */
+              title?: string | null;
+            };
+            /**
+             * Section background colour.
+             */
+            background: 'white' | 'muted' | 'dark';
+            items?:
+              | {
+                  question: string;
+                  answer: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faq';
+          }
+        | {
+            eyebrow?: string | null;
+            title: string;
+            body?: string | null;
+            button?: {
+              label?: string | null;
+              /**
+               * e.g. /contact or #capabilities
+               */
+              href?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'callout';
+          }
+        | {
+            /**
+             * Headings, paragraphs, lists and links, e.g. for Terms & Conditions.
+             */
+            body: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'content';
+          }
+        | {
+            heading?: {
+              eyebrow?: string | null;
+              /**
+               * Wrap words in *asterisks* to highlight them in brand blue.
+               */
+              title?: string | null;
+            };
+            /**
+             * Email, phone, location and hours come from Site Settings.
+             */
+            panel: {
+              title: string;
+              lead?: string | null;
+            };
+            form: {
+              title: string;
+              lead?: string | null;
+              /**
+               * Choices in the 'Service needed' dropdown.
+               */
+              serviceOptions?: string[] | null;
+              submitLabel?: string | null;
+              successTitle?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contact';
+          }
+        | {
+            /**
+             * Empty = default from Site Settings
+             */
             title?: string | null;
             lead?: string | null;
             id?: string | null;
@@ -289,6 +706,30 @@ export interface Page {
           }
       )[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  quote: string;
+  name: string;
+  /**
+   * e.g. Founder, Company
+   */
+  role?: string | null;
+  rating?: number | null;
+  /**
+   * Show on the Home page.
+   */
+  featured?: boolean | null;
+  /**
+   * Lower numbers appear first.
+   */
+  order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -532,30 +973,6 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "testimonials".
- */
-export interface Testimonial {
-  id: number;
-  quote: string;
-  name: string;
-  /**
-   * e.g. Founder, Company
-   */
-  role?: string | null;
-  rating?: number | null;
-  /**
-   * Show on the Home page.
-   */
-  featured?: boolean | null;
-  /**
-   * Lower numbers appear first.
-   */
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-submissions".
  */
 export interface ContactSubmission {
@@ -724,6 +1141,338 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               title?: T;
               lead?: T;
+              buttons?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                    style?: T;
+                    id?: T;
+                  };
+              stats?:
+                | T
+                | {
+                    value?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              visual?: T;
+              consoleBadge?:
+                | T
+                | {
+                    title?: T;
+                    subtitle?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        logoStrip?:
+          | T
+          | {
+              items?: T;
+              id?: T;
+              blockName?: T;
+            };
+        aiCapabilities?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    eyebrow?: T;
+                    title?: T;
+                    lead?: T;
+                  };
+              display?: T;
+              background?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        services?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    eyebrow?: T;
+                    title?: T;
+                    lead?: T;
+                  };
+              display?: T;
+              background?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        caseStudies?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    eyebrow?: T;
+                    title?: T;
+                    lead?: T;
+                  };
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        blueprints?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    eyebrow?: T;
+                    title?: T;
+                    lead?: T;
+                  };
+              background?: T;
+              footnote?: T;
+              id?: T;
+              blockName?: T;
+            };
+        testimonials?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    title?: T;
+                    lead?: T;
+                  };
+              background?: T;
+              testimonial?: T;
+              id?: T;
+              blockName?: T;
+            };
+        steps?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    eyebrow?: T;
+                    title?: T;
+                    lead?: T;
+                  };
+              background?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    body?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        cardGrid?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    eyebrow?: T;
+                    title?: T;
+                    lead?: T;
+                  };
+              background?: T;
+              columns?: T;
+              layout?: T;
+              items?:
+                | T
+                | {
+                    icon?: T;
+                    title?: T;
+                    body?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        listCards?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    eyebrow?: T;
+                    title?: T;
+                    lead?: T;
+                  };
+              background?: T;
+              columns?: T;
+              items?:
+                | T
+                | {
+                    icon?: T;
+                    title?: T;
+                    points?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        storyMission?:
+          | T
+          | {
+              story?:
+                | T
+                | {
+                    title?: T;
+                    body?: T;
+                    stats?:
+                      | T
+                      | {
+                          value?: T;
+                          label?: T;
+                          id?: T;
+                        };
+                    link?:
+                      | T
+                      | {
+                          label?: T;
+                          href?: T;
+                        };
+                  };
+              mission?:
+                | T
+                | {
+                    title?: T;
+                    quote?: T;
+                    cards?:
+                      | T
+                      | {
+                          title?: T;
+                          body?: T;
+                          id?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        timeline?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    eyebrow?: T;
+                    title?: T;
+                  };
+              background?: T;
+              items?:
+                | T
+                | {
+                    label?: T;
+                    title?: T;
+                    body?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        architecture?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    eyebrow?: T;
+                    title?: T;
+                    lead?: T;
+                  };
+              inputsTitle?: T;
+              coreTitle?: T;
+              outputsTitle?: T;
+              inputs?: T;
+              coreLayers?:
+                | T
+                | {
+                    title?: T;
+                    detail?: T;
+                    id?: T;
+                  };
+              outputs?: T;
+              id?: T;
+              blockName?: T;
+            };
+        pricing?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    eyebrow?: T;
+                    title?: T;
+                    lead?: T;
+                  };
+              background?: T;
+              plans?:
+                | T
+                | {
+                    name?: T;
+                    duration?: T;
+                    body?: T;
+                    points?: T;
+                    featured?: T;
+                    button?:
+                      | T
+                      | {
+                          label?: T;
+                          href?: T;
+                        };
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        faq?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    eyebrow?: T;
+                    title?: T;
+                  };
+              background?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        callout?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              body?: T;
+              button?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -734,7 +1483,7 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        features?:
+        contact?:
           | T
           | {
               heading?:
@@ -742,15 +1491,21 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     eyebrow?: T;
                     title?: T;
-                    lead?: T;
                   };
-              items?:
+              panel?:
                 | T
                 | {
-                    icon?: T;
                     title?: T;
-                    body?: T;
-                    id?: T;
+                    lead?: T;
+                  };
+              form?:
+                | T
+                | {
+                    title?: T;
+                    lead?: T;
+                    serviceOptions?: T;
+                    submitLabel?: T;
+                    successTitle?: T;
                   };
               id?: T;
               blockName?: T;
@@ -948,726 +1703,6 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "home-page".
- */
-export interface HomePage {
-  id: number;
-  /**
-   * Choose where links to this page appear. The page stays live either way.
-   */
-  navigation?: {
-    showInNavbar?: boolean | null;
-    showInFooter?: boolean | null;
-    /**
-     * Leave empty to use the page title.
-     */
-    label?: string | null;
-    /**
-     * Lower numbers appear first.
-     */
-    order?: number | null;
-    /**
-     * Optional small tag next to the link, e.g. "New".
-     */
-    badge?: string | null;
-  };
-  seo?: {
-    /**
-     * Browser tab / Google title
-     */
-    title?: string | null;
-    description?: string | null;
-  };
-  hero: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  primaryCta: {
-    label: string;
-    /**
-     * e.g. /contact or #capabilities
-     */
-    href: string;
-  };
-  secondaryCta: {
-    label: string;
-    /**
-     * e.g. /contact or #capabilities
-     */
-    href: string;
-  };
-  stats?:
-    | {
-        value: string;
-        label: string;
-        id?: string | null;
-      }[]
-    | null;
-  badge?: {
-    title?: string | null;
-    subtitle?: string | null;
-  };
-  aiSection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  servicesSection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  processSection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  processSteps?:
-    | {
-        title: string;
-        body?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  testimonialsSection: {
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  /**
-   * Leave empty to use the default from Site Settings.
-   */
-  cta?: {
-    title?: string | null;
-    lead?: string | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ai-solutions-page".
- */
-export interface AiSolutionsPage {
-  id: number;
-  /**
-   * Choose where links to this page appear. The page stays live either way.
-   */
-  navigation?: {
-    showInNavbar?: boolean | null;
-    showInFooter?: boolean | null;
-    /**
-     * Leave empty to use the page title.
-     */
-    label?: string | null;
-    /**
-     * Lower numbers appear first.
-     */
-    order?: number | null;
-    /**
-     * Optional small tag next to the link, e.g. "New".
-     */
-    badge?: string | null;
-  };
-  seo?: {
-    /**
-     * Browser tab / Google title
-     */
-    title?: string | null;
-    description?: string | null;
-  };
-  hero: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  primaryCta: {
-    label: string;
-    /**
-     * e.g. /contact or #capabilities
-     */
-    href: string;
-  };
-  secondaryCta: {
-    label: string;
-    /**
-     * e.g. /contact or #capabilities
-     */
-    href: string;
-  };
-  capabilitiesSection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  architectureSection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  dataSources?: string[] | null;
-  coreLayers?:
-    | {
-        title: string;
-        detail?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  channels?: string[] | null;
-  industriesSection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  industries?:
-    | {
-        /**
-         * Icon shown next to this item.
-         */
-        icon:
-          | 'arrowRight'
-          | 'arrowUpRight'
-          | 'sparkles'
-          | 'brain'
-          | 'bot'
-          | 'workflow'
-          | 'fileSearch'
-          | 'chart'
-          | 'eye'
-          | 'database'
-          | 'code'
-          | 'layout'
-          | 'server'
-          | 'cart'
-          | 'globe'
-          | 'palette'
-          | 'shield'
-          | 'zap'
-          | 'check'
-          | 'mail'
-          | 'phone'
-          | 'mapPin'
-          | 'clock'
-          | 'menu'
-          | 'close'
-          | 'layers'
-          | 'message'
-          | 'cpu'
-          | 'target'
-          | 'users'
-          | 'quote'
-          | 'star'
-          | 'rocket'
-          | 'lock'
-          | 'refresh'
-          | 'plus';
-        name: string;
-        uses?: string[] | null;
-        id?: string | null;
-      }[]
-    | null;
-  guardrailsSection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  guardrails?:
-    | {
-        /**
-         * Icon shown next to this item.
-         */
-        icon:
-          | 'arrowRight'
-          | 'arrowUpRight'
-          | 'sparkles'
-          | 'brain'
-          | 'bot'
-          | 'workflow'
-          | 'fileSearch'
-          | 'chart'
-          | 'eye'
-          | 'database'
-          | 'code'
-          | 'layout'
-          | 'server'
-          | 'cart'
-          | 'globe'
-          | 'palette'
-          | 'shield'
-          | 'zap'
-          | 'check'
-          | 'mail'
-          | 'phone'
-          | 'mapPin'
-          | 'clock'
-          | 'menu'
-          | 'close'
-          | 'layers'
-          | 'message'
-          | 'cpu'
-          | 'target'
-          | 'users'
-          | 'quote'
-          | 'star'
-          | 'rocket'
-          | 'lock'
-          | 'refresh'
-          | 'plus';
-        title: string;
-        body?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  engagementSection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  engagements?:
-    | {
-        name: string;
-        duration?: string | null;
-        body?: string | null;
-        points?: string[] | null;
-        featured?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  faqSection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-  };
-  faqs?:
-    | {
-        question: string;
-        answer: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Leave empty to use the default from Site Settings.
-   */
-  cta?: {
-    title?: string | null;
-    lead?: string | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "services-page".
- */
-export interface ServicesPage {
-  id: number;
-  /**
-   * Choose where links to this page appear. The page stays live either way.
-   */
-  navigation?: {
-    showInNavbar?: boolean | null;
-    showInFooter?: boolean | null;
-    /**
-     * Leave empty to use the page title.
-     */
-    label?: string | null;
-    /**
-     * Lower numbers appear first.
-     */
-    order?: number | null;
-    /**
-     * Optional small tag next to the link, e.g. "New".
-     */
-    badge?: string | null;
-  };
-  seo?: {
-    /**
-     * Browser tab / Google title
-     */
-    title?: string | null;
-    description?: string | null;
-  };
-  hero: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  aiCallout: {
-    eyebrow?: string | null;
-    title: string;
-    body?: string | null;
-    buttonLabel?: string | null;
-  };
-  techSection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  techGroups?:
-    | {
-        /**
-         * Icon shown next to this item.
-         */
-        icon:
-          | 'arrowRight'
-          | 'arrowUpRight'
-          | 'sparkles'
-          | 'brain'
-          | 'bot'
-          | 'workflow'
-          | 'fileSearch'
-          | 'chart'
-          | 'eye'
-          | 'database'
-          | 'code'
-          | 'layout'
-          | 'server'
-          | 'cart'
-          | 'globe'
-          | 'palette'
-          | 'shield'
-          | 'zap'
-          | 'check'
-          | 'mail'
-          | 'phone'
-          | 'mapPin'
-          | 'clock'
-          | 'menu'
-          | 'close'
-          | 'layers'
-          | 'message'
-          | 'cpu'
-          | 'target'
-          | 'users'
-          | 'quote'
-          | 'star'
-          | 'rocket'
-          | 'lock'
-          | 'refresh'
-          | 'plus';
-        title: string;
-        items?: string[] | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Leave empty to use the default from Site Settings.
-   */
-  cta?: {
-    title?: string | null;
-    lead?: string | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "work-page".
- */
-export interface WorkPage {
-  id: number;
-  /**
-   * Choose where links to this page appear. The page stays live either way.
-   */
-  navigation?: {
-    showInNavbar?: boolean | null;
-    showInFooter?: boolean | null;
-    /**
-     * Leave empty to use the page title.
-     */
-    label?: string | null;
-    /**
-     * Lower numbers appear first.
-     */
-    order?: number | null;
-    /**
-     * Optional small tag next to the link, e.g. "New".
-     */
-    badge?: string | null;
-  };
-  seo?: {
-    /**
-     * Browser tab / Google title
-     */
-    title?: string | null;
-    description?: string | null;
-  };
-  hero: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  blueprintsSection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  blueprintsFootnote?: string | null;
-  /**
-   * Leave empty to use the default from Site Settings.
-   */
-  cta?: {
-    title?: string | null;
-    lead?: string | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "about-page".
- */
-export interface AboutPage {
-  id: number;
-  /**
-   * Choose where links to this page appear. The page stays live either way.
-   */
-  navigation?: {
-    showInNavbar?: boolean | null;
-    showInFooter?: boolean | null;
-    /**
-     * Leave empty to use the page title.
-     */
-    label?: string | null;
-    /**
-     * Lower numbers appear first.
-     */
-    order?: number | null;
-    /**
-     * Optional small tag next to the link, e.g. "New".
-     */
-    badge?: string | null;
-  };
-  seo?: {
-    /**
-     * Browser tab / Google title
-     */
-    title?: string | null;
-    description?: string | null;
-  };
-  hero: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-    lead?: string | null;
-  };
-  /**
-   * Also shown on the Home page.
-   */
-  journey: {
-    title: string;
-    /**
-     * Blank lines start a new paragraph.
-     */
-    body?: string | null;
-    stats?:
-      | {
-          value: string;
-          label: string;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  /**
-   * Also shown on the Home page.
-   */
-  mission: {
-    title: string;
-    quote?: string | null;
-    cards?:
-      | {
-          title: string;
-          body?: string | null;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  valuesSection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-  };
-  values?:
-    | {
-        /**
-         * Icon shown next to this item.
-         */
-        icon:
-          | 'arrowRight'
-          | 'arrowUpRight'
-          | 'sparkles'
-          | 'brain'
-          | 'bot'
-          | 'workflow'
-          | 'fileSearch'
-          | 'chart'
-          | 'eye'
-          | 'database'
-          | 'code'
-          | 'layout'
-          | 'server'
-          | 'cart'
-          | 'globe'
-          | 'palette'
-          | 'shield'
-          | 'zap'
-          | 'check'
-          | 'mail'
-          | 'phone'
-          | 'mapPin'
-          | 'clock'
-          | 'menu'
-          | 'close'
-          | 'layers'
-          | 'message'
-          | 'cpu'
-          | 'target'
-          | 'users'
-          | 'quote'
-          | 'star'
-          | 'rocket'
-          | 'lock'
-          | 'refresh'
-          | 'plus';
-        title: string;
-        body?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  storySection: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-  };
-  timeline?:
-    | {
-        label: string;
-        title: string;
-        body?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Leave empty to use the default from Site Settings.
-   */
-  cta?: {
-    title?: string | null;
-    lead?: string | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "contact-page".
- */
-export interface ContactPage {
-  id: number;
-  /**
-   * Choose where links to this page appear. The page stays live either way.
-   */
-  navigation?: {
-    showInNavbar?: boolean | null;
-    showInFooter?: boolean | null;
-    /**
-     * Leave empty to use the page title.
-     */
-    label?: string | null;
-    /**
-     * Lower numbers appear first.
-     */
-    order?: number | null;
-    /**
-     * Optional small tag next to the link, e.g. "New".
-     */
-    badge?: string | null;
-  };
-  seo?: {
-    /**
-     * Browser tab / Google title
-     */
-    title?: string | null;
-    description?: string | null;
-  };
-  hero: {
-    eyebrow?: string | null;
-    /**
-     * Wrap words in *asterisks* to highlight them in brand blue.
-     */
-    title: string;
-  };
-  panel: {
-    title: string;
-    lead?: string | null;
-  };
-  form: {
-    title: string;
-    lead?: string | null;
-    /**
-     * Choices in the 'Service needed' dropdown.
-     */
-    serviceOptions?: string[] | null;
-    submitLabel?: string | null;
-    successTitle?: string | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
 export interface SiteSetting {
@@ -1686,10 +1721,6 @@ export interface SiteSetting {
   phone: string;
   location?: string | null;
   hours?: string | null;
-  /**
-   * Technology names in the scrolling strip on the Home page.
-   */
-  techMarquee?: string[] | null;
   ctaBanner: {
     title: string;
     lead?: string | null;
@@ -1698,475 +1729,6 @@ export interface SiteSetting {
   };
   updatedAt?: string | null;
   createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "home-page_select".
- */
-export interface HomePageSelect<T extends boolean = true> {
-  navigation?:
-    | T
-    | {
-        showInNavbar?: T;
-        showInFooter?: T;
-        label?: T;
-        order?: T;
-        badge?: T;
-      };
-  seo?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-      };
-  hero?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  primaryCta?:
-    | T
-    | {
-        label?: T;
-        href?: T;
-      };
-  secondaryCta?:
-    | T
-    | {
-        label?: T;
-        href?: T;
-      };
-  stats?:
-    | T
-    | {
-        value?: T;
-        label?: T;
-        id?: T;
-      };
-  badge?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-      };
-  aiSection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  servicesSection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  processSection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  processSteps?:
-    | T
-    | {
-        title?: T;
-        body?: T;
-        id?: T;
-      };
-  testimonialsSection?:
-    | T
-    | {
-        title?: T;
-        lead?: T;
-      };
-  cta?:
-    | T
-    | {
-        title?: T;
-        lead?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ai-solutions-page_select".
- */
-export interface AiSolutionsPageSelect<T extends boolean = true> {
-  navigation?:
-    | T
-    | {
-        showInNavbar?: T;
-        showInFooter?: T;
-        label?: T;
-        order?: T;
-        badge?: T;
-      };
-  seo?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-      };
-  hero?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  primaryCta?:
-    | T
-    | {
-        label?: T;
-        href?: T;
-      };
-  secondaryCta?:
-    | T
-    | {
-        label?: T;
-        href?: T;
-      };
-  capabilitiesSection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  architectureSection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  dataSources?: T;
-  coreLayers?:
-    | T
-    | {
-        title?: T;
-        detail?: T;
-        id?: T;
-      };
-  channels?: T;
-  industriesSection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  industries?:
-    | T
-    | {
-        icon?: T;
-        name?: T;
-        uses?: T;
-        id?: T;
-      };
-  guardrailsSection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  guardrails?:
-    | T
-    | {
-        icon?: T;
-        title?: T;
-        body?: T;
-        id?: T;
-      };
-  engagementSection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  engagements?:
-    | T
-    | {
-        name?: T;
-        duration?: T;
-        body?: T;
-        points?: T;
-        featured?: T;
-        id?: T;
-      };
-  faqSection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-      };
-  faqs?:
-    | T
-    | {
-        question?: T;
-        answer?: T;
-        id?: T;
-      };
-  cta?:
-    | T
-    | {
-        title?: T;
-        lead?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "services-page_select".
- */
-export interface ServicesPageSelect<T extends boolean = true> {
-  navigation?:
-    | T
-    | {
-        showInNavbar?: T;
-        showInFooter?: T;
-        label?: T;
-        order?: T;
-        badge?: T;
-      };
-  seo?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-      };
-  hero?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  aiCallout?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        body?: T;
-        buttonLabel?: T;
-      };
-  techSection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  techGroups?:
-    | T
-    | {
-        icon?: T;
-        title?: T;
-        items?: T;
-        id?: T;
-      };
-  cta?:
-    | T
-    | {
-        title?: T;
-        lead?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "work-page_select".
- */
-export interface WorkPageSelect<T extends boolean = true> {
-  navigation?:
-    | T
-    | {
-        showInNavbar?: T;
-        showInFooter?: T;
-        label?: T;
-        order?: T;
-        badge?: T;
-      };
-  seo?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-      };
-  hero?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  blueprintsSection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  blueprintsFootnote?: T;
-  cta?:
-    | T
-    | {
-        title?: T;
-        lead?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "about-page_select".
- */
-export interface AboutPageSelect<T extends boolean = true> {
-  navigation?:
-    | T
-    | {
-        showInNavbar?: T;
-        showInFooter?: T;
-        label?: T;
-        order?: T;
-        badge?: T;
-      };
-  seo?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-      };
-  hero?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        lead?: T;
-      };
-  journey?:
-    | T
-    | {
-        title?: T;
-        body?: T;
-        stats?:
-          | T
-          | {
-              value?: T;
-              label?: T;
-              id?: T;
-            };
-      };
-  mission?:
-    | T
-    | {
-        title?: T;
-        quote?: T;
-        cards?:
-          | T
-          | {
-              title?: T;
-              body?: T;
-              id?: T;
-            };
-      };
-  valuesSection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-      };
-  values?:
-    | T
-    | {
-        icon?: T;
-        title?: T;
-        body?: T;
-        id?: T;
-      };
-  storySection?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-      };
-  timeline?:
-    | T
-    | {
-        label?: T;
-        title?: T;
-        body?: T;
-        id?: T;
-      };
-  cta?:
-    | T
-    | {
-        title?: T;
-        lead?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "contact-page_select".
- */
-export interface ContactPageSelect<T extends boolean = true> {
-  navigation?:
-    | T
-    | {
-        showInNavbar?: T;
-        showInFooter?: T;
-        label?: T;
-        order?: T;
-        badge?: T;
-      };
-  seo?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-      };
-  hero?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-      };
-  panel?:
-    | T
-    | {
-        title?: T;
-        lead?: T;
-      };
-  form?:
-    | T
-    | {
-        title?: T;
-        lead?: T;
-        serviceOptions?: T;
-        submitLabel?: T;
-        successTitle?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2181,7 +1743,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   phone?: T;
   location?: T;
   hours?: T;
-  techMarquee?: T;
   ctaBanner?:
     | T
     | {
